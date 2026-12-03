@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="RECALL: a camera that remembers. A web synthesizer where a melody is a photograph that can be forgotten, recalled and dissolved into what it leaves behind"
+    />
+    <title>RECALL</title>
+    <link rel="icon" href="./images/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./index.css" />
+    <script type="module" src="./index.js"></script>
+  </head>
+
+  <body class="Page is-idle">
+    <!-- ───────── masthead ───────── -->
+    <header class="Masthead">
+      <div class="Masthead__text">
+        <p class="Masthead__eyebrow">Memory synthesizer · Edition 02</p>
+        <h1 class="Masthead__title">Recall</h1>
+        <p class="Masthead__lead">
+          A melody is a photograph.<br />
+          It fades, it is forgotten, it comes back.<br />
+          Not for posting. For continuity.
+        </p>
+      </div>
+      <div class="Masthead__prints" aria-hidden="true">
+        <figure class="Print Print--1"><canvas width="480" height="300" data-scene="tender"></canvas><figcaption>01 · tender</figcaption></figure>
+        <figure class="Print Print--2"><canvas width="480" height="300" data-scene="restless"></canvas><figcaption>02 · restless</figcaption></figure>
+        <figure class="Print Print--3"><canvas width="480" height="300" data-scene="fragment"></canvas><figcaption>03 · fragment</figcaption></figure>
+      </div>
+    </header>
+
+    <!-- ───────── the camera is the instrument ───────── -->
+    <main class="Workshop" id="workshop">
+      <div class="Camera" id="camera">
+        <div class="Camera__body"></div>
+
+        <!-- top plate -->
+        <div class="Plate">
+          <div class="Finder" data-hint="Viewfinder. The red light is on while the camera is capturing what you play"><i class="Finder__glass"></i><i class="Finder__light" id="finderLight"></i></div>
+          <p class="Brand"><em>Recall</em><span>memory synthesizer</span><i></i></p>
+
+          <button class="Switch" id="autoSwitch" data-hint="AUTO plays the four-minute score by itself. MANUAL leaves everything to you. You can take over at any time">
+            <span class="Switch__label Switch__label--auto">Auto</span><span class="Switch__track"><i class="Switch__knob"></i></span><span class="Switch__label Switch__label--manual">Manual</span>
+          </button>
+
+          <button class="HotShoe" id="flashButton" data-hint="Flash: one bright accent, a crackle and a white frame (shortcut: O)">
+            <i class="HotShoe__rails"></i><span class="HotShoe__button">Flash</span>
+          </button>
+
+          <div class="ModeDial" id="memoryDial" data-hint="Memory: which photograph is written on the film. Click to turn: tender, restless, fragment">
+            <span class="ModeDial__cap"><i class="ModeDial__mark"></i></span>
+            <span class="ModeDial__name" id="memoryName">Tender</span>
+          </div>
+
+          <div class="Dial Dial--big" id="filmAge" data-param="fade" data-name="Film age" data-sub="fade"></div>
+          <div class="Dial Dial--big" id="shutterSpeed" data-param="drift" data-name="Shutter speed" data-sub="drift"></div>
+
+          <button class="Lever" id="rerollButton" data-hint="Film advance lever: wind on to a brand new memory (shortcut: T)"><i class="Lever__arm"></i><span class="Lever__name">Advance</span></button>
+          <button class="Shutter" id="captureButton" data-hint="Shutter: capture what you play on the keyboard into the memory (shortcut: I)"><i class="Shutter__cap"></i><span class="Shutter__name">Capture</span></button>
+        </div>
+
+        <!-- voices -->
+        <div class="Voices">
+          <div class="Voice is-selected" data-voice="imprint" data-hint="IMPRINT, the print. Click to edit its dials, drag up or down to set its level">
+            <button class="Voice__disc"><span>I</span></button>
+            <svg class="Voice__ring" viewBox="0 0 100 100"><circle class="Voice__track" cx="50" cy="50" r="46" /><circle class="Voice__level" cx="50" cy="50" r="46" pathLength="100" /></svg>
+            <p class="Voice__text"><b>Imprint</b><em>the print</em></p>
+          </div>
+          <div class="Voice" data-voice="reconstruction" data-hint="RECONSTRUCTION, the double exposure. Click to edit its dials, drag up or down to set its level">
+            <button class="Voice__disc"><span>II</span></button>
+            <svg class="Voice__ring" viewBox="0 0 100 100"><circle class="Voice__track" cx="50" cy="50" r="46" /><circle class="Voice__level" cx="50" cy="50" r="46" pathLength="100" /></svg>
+            <p class="Voice__text"><b>Reconstruction</b><em>the double exposure</em></p>
+          </div>
+          <div class="Voice" data-voice="residue" data-hint="RESIDUE, the latent image. Click to edit its dials, drag up or down to set its level">
+            <button class="Voice__disc"><span>III</span></button>
+            <svg class="Voice__ring" viewBox="0 0 100 100"><circle class="Voice__track" cx="50" cy="50" r="46" /><circle class="Voice__level" cx="50" cy="50" r="46" pathLength="100" /></svg>
+            <p class="Voice__text"><b>Residue</b><em>the latent image</em></p>
+          </div>
+          <p class="Voices__caption" id="voiceCaption">Imprint · darkroom</p>
+          <div class="Dial Dial--mini" data-slot="0"></div>
+          <div class="Dial Dial--mini" data-slot="1"></div>
+          <div class="Dial Dial--mini" data-slot="2"></div>
+        </div>
+
+        <!-- screen -->
+        <div class="Screen">
+          <div class="Screen__glass">
+            <div class="Screen__photo" id="photoCanvas"></div>
+            <canvas class="Screen__notes" id="notesCanvas"></canvas>
+            <div class="Hud">
+              <p class="Hud__frame" id="hudFrame">Frame 01 / 03 · Bar 01</p>
+              <p class="Hud__clock"><i class="Hud__rec" id="recDot"></i><span id="hudClock">00:00</span></p>
+              <p class="Hud__word" id="hudWord">tenderness</p>
+              <p class="Hud__caption" id="hudCaption">press play. something is about to be remembered</p>
+              <p class="Hud__message" id="hudMessage"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- sixteen exposures -->
+        <div class="Steps" id="steps" data-hint="Sixteen exposures, one for each step of the memory. Brighter means stronger. Click a note to pin it so it cannot be forgotten"></div>
+
+        <!-- exposure triangle -->
+        <div class="Dial Dial--lens" id="focusDial" data-param="distance" data-name="Focus" data-sub="distance"></div>
+        <div class="Dial Dial--lens" id="apertureDial" data-param="tension" data-name="Aperture" data-sub="tension"></div>
+        <div class="Dial Dial--lens" id="exposureDial" data-param="color" data-name="Exposure" data-sub="colour"></div>
+        <div class="Dial Dial--lens" id="isoDial" data-param="dust" data-name="ISO" data-sub="dust"></div>
+
+        <!-- gestures -->
+        <div class="Keys">
+          <button class="Key" id="forgetButton" data-hint="Forget: light floods the film and notes slip away (Q)">
+            <svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6" /></svg><span>Forget</span>
+          </button>
+          <button class="Key" id="recallButton" data-hint="Recall: rewind the film, forgotten fragments come back (W)">
+            <svg viewBox="0 0 24 24"><path d="M9 6 4 11l5 5M4 11h9a6 6 0 0 1 0 12h-2" /></svg><span>Recall</span>
+          </button>
+          <button class="Key" id="dissolveButton" data-hint="Lens cap: the melody goes dark and only the trace remains (E)">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" /></svg><span>Dissolve</span>
+          </button>
+          <button class="Key" id="rereadButton" data-hint="Self-timer: the theme returns after a delay (R)">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" /><path d="M12 13V8M10 3h4" /></svg><span>Reread</span>
+          </button>
+          <button class="Key" id="freezeButton" data-hint="Lock: hold the chord that is sounding (Y)">
+            <svg viewBox="0 0 24 24"><path d="M12 3v18M4 8l16 8M20 8 4 16" /></svg><span>Freeze</span>
+          </button>
+          <button class="Key" id="pinButton" data-hint="Pin all: no note can be forgotten (U)">
+            <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="1" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg><span class="Op__name">Pin all</span>
+          </button>
+        </div>
+
+        <!-- transport -->
+        <button class="Round Round--rec" id="recButton" data-hint="Record the performance as a WAV file"><i></i><span>Rec</span></button>
+        <button class="Round Round--stop" id="stopButton" data-hint="Stop and go back to the beginning (Esc)"><i></i><span>Stop</span></button>
+        <div class="Wheel" id="wheel" data-hint="Frame counter: click a numeral to jump to a chapter of the score (keys 1 to 6)">
+          <i class="Wheel__ticks"></i>
+          <button class="Wheel__play" id="playButton" data-hint="Play and pause (space)"><svg viewBox="0 0 24 24"><path class="Wheel__icon-play" d="M8 5v14l11-7z" /><path class="Wheel__icon-pause" d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg></button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ───────── the film roll ───────── -->
+    <section class="Roll" id="roll">
+      <p class="Roll__head"><span>Film roll</span><em>one frame for every bar, developed as it plays</em><b class="Roll__count">empty</b></p>
+      <div class="Roll__strip"></div>
+    </section>
+
+    <footer class="Colophon">
+      <p id="hint">Hover anything on the camera for a hint. Keys: space plays · 1–6 chapters · Q W E R T Y U I O gestures · Z X C V B N M , . / play the melody</p>
+      <p>Recall · Tone.js · Creative Programming, Stage 2</p>
+    </footer>
+  </body>
+</html>

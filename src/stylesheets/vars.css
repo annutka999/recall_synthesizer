@@ -1,0 +1,22 @@
+:root {
+  --paper: #ebe7dc;
+  --paper-deep: #ddd8ca;
+  --ink: #141210;
+  --red: #e30f0a;
+  --metal-light: #eceae5;
+  --metal: #cac7c1;
+  --metal-dark: #96928b;
+  --engrave: #3a3631;
+
+  /* serif for everything: engraved capitals, italics for the quiet words (see README, "Fonts") */
+  --serif: 'Cormorant Garamond', 'Cormorant', 'Hoefler Text', 'Baskerville', 'Libre Baskerville', Georgia, serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+
+  /* the performance writes these every frame (0..1) */
+  --tension: 0;
+  --fade: 0;
+  --color: 0.95;
+  --distance: 0.14;
+  --drift: 0;
+  --dust: 0.04;
+}

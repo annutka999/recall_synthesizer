@@ -1,0 +1,893 @@
+/* The camera. Everything is placed on a 1600 x 900 board; main.js scales the board to the window. */
+
+.Camera {
+  position: relative;
+  width: 1600px;
+  height: 900px;
+  transform-origin: 0 0;
+  font-family: var(--serif);
+  color: var(--engrave);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.Camera button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.Camera > * {
+  position: absolute;
+}
+
+/* ───────── body and top plate ───────── */
+.Camera__body {
+  inset: 0;
+  border-radius: 56px;
+  background:
+    url('../images/grain.png') 0 0 / 256px,
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #e3e1dc 0%, #cdcac4 18%, #bdbab4 60%, #aeaba5 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.22),
+    inset 0 0 0 2px rgba(0, 0, 0, 0.12),
+    0 34px 60px -10px rgba(40, 30, 20, 0.42),
+    0 4px 0 #8c8982;
+}
+
+.Camera__body::after {
+  content: 'Model 02 · made for forgetting';
+  position: absolute;
+  left: 1232px;
+  bottom: 34px;
+  font: 500 14px/1 var(--serif);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(58, 54, 49, 0.55);
+}
+
+.Plate {
+  left: 0;
+  top: 0;
+  width: 1600px;
+  height: 150px;
+  border-radius: 56px 56px 0 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.05) 70%, rgba(0, 0, 0, 0.1));
+  border-bottom: 2px solid rgba(0, 0, 0, 0.18);
+  box-shadow: 0 2px 0 rgba(255, 255, 255, 0.6);
+}
+
+.Plate > * {
+  position: absolute;
+}
+
+.Finder {
+  left: 70px;
+  top: 26px;
+  width: 190px;
+  height: 100px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #3a3835, #0b0a09 60%);
+  box-shadow: inset 0 0 0 5px #cfccc6, inset 0 0 0 7px #7a766f, 0 2px 0 rgba(255, 255, 255, 0.7);
+}
+
+.Finder__glass {
+  position: absolute;
+  inset: 14px 18px;
+  border-radius: 10px;
+  background: radial-gradient(ellipse at 30% 30%, rgba(160, 190, 210, 0.45), rgba(20, 24, 28, 0.9) 60%);
+}
+
+.Finder__light {
+  position: absolute;
+  right: 26px;
+  top: 24px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #4a1512;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.Finder__light.is-on {
+  background: var(--red);
+  box-shadow: 0 0 12px 3px rgba(227, 15, 10, 0.8);
+}
+
+.Brand {
+  left: 300px;
+  top: 28px;
+  margin: 0;
+  line-height: 1;
+}
+
+.Brand em {
+  display: block;
+  font-size: 64px;
+  font-weight: 500;
+  color: #26231f;
+}
+
+.Brand span {
+  display: block;
+  margin-top: 6px;
+  font: 600 14px/1 var(--serif);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+.Brand i {
+  position: absolute;
+  left: 212px;
+  top: 6px;
+  width: 2px;
+  height: 64px;
+  background: var(--red);
+  transform: rotate(18deg);
+}
+
+/* A / M switch */
+.Switch {
+  left: 600px;
+  top: 52px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.Switch__label {
+  font: 600 13px/1 var(--serif);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.45;
+  transition: opacity 0.2s, color 0.2s;
+}
+
+.Switch:not(.is-manual) .Switch__label--auto,
+.Switch.is-manual .Switch__label--manual {
+  opacity: 1;
+  color: var(--red);
+}
+
+.Switch__track {
+  position: relative;
+  width: 70px;
+  height: 30px;
+  border-radius: 15px;
+  background: linear-gradient(180deg, #5c5953, #8d8a84);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.Switch__knob {
+  will-change: transform;
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 38px;
+  height: 24px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fbfaf7, #bdb9b2);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.4);
+  transition: transform 0.18s;
+}
+
+.Switch.is-manual .Switch__knob {
+  transform: translateX(32px);
+}
+
+/* flash on the hot shoe */
+.HotShoe {
+  left: 856px;
+  top: 30px;
+  width: 140px;
+  height: 66px;
+}
+
+.HotShoe__rails {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background:
+    linear-gradient(90deg, transparent 0 8px, rgba(0, 0, 0, 0.35) 8px 10px, transparent 10px calc(100% - 10px), rgba(0, 0, 0, 0.35) calc(100% - 10px) calc(100% - 8px), transparent calc(100% - 8px)),
+    linear-gradient(180deg, #f1efea, #b4b0a9);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 1px 0 #fff;
+}
+
+.HotShoe__button {
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  top: 14px;
+  bottom: 14px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font: 700 13px/1 var(--serif);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fff, #cfccc6);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
+  transition: transform 0.08s, background 0.08s;
+}
+
+.HotShoe:active .HotShoe__button {
+  transform: translateY(2px);
+  background: #fff;
+  color: var(--red);
+}
+
+/* memory dial */
+.ModeDial {
+  left: 1036px;
+  top: 14px;
+  width: 92px;
+  height: 92px;
+  cursor: pointer;
+}
+
+.ModeDial__cap {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #f4f2ee 0 38%, transparent 39%),
+    repeating-conic-gradient(#f0eee9 0 3deg, #8d8a84 3deg 6deg);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4), inset 0 0 0 2px rgba(255, 255, 255, 0.5);
+  transform: rotate(calc(var(--turn, 0) * 42deg));
+  will-change: transform;
+  transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.ModeDial__mark {
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  width: 4px;
+  height: 20px;
+  margin-left: -2px;
+  background: var(--red);
+  border-radius: 2px;
+}
+
+.ModeDial__name {
+  position: absolute;
+  top: 100px;
+  left: -10px;
+  right: -10px;
+  text-align: center;
+  font: 700 14px/1 var(--serif);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* advance lever */
+.Lever {
+  left: 1394px;
+  top: 26px;
+  width: 74px;
+  height: 100px;
+}
+
+.Lever::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 34px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #b9b5ae 60%, #8c8982);
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.4);
+  z-index: 2;
+}
+
+.Lever__arm {
+  position: absolute;
+  left: 19px;
+  top: 41px;
+  width: 54px;
+  height: 16px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #f6f4f0, #a9a59e);
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.4);
+  transform-origin: 0 50%;
+  transform: rotate(-4deg);
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.Lever.is-pulled .Lever__arm {
+  transform: rotate(-62deg);
+}
+
+.Lever__name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 84px;
+  text-align: center;
+  font: 700 13px/1 var(--serif);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* shutter */
+.Shutter {
+  left: 1478px;
+  top: 14px;
+  width: 92px;
+  height: 120px;
+}
+
+.Shutter::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #8e8b84 0 40%, #efede8 41% 60%, #a9a59e 61%);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+}
+
+.Shutter__cap {
+  position: absolute;
+  left: 18px;
+  top: 18px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff6a5d, var(--red) 55%, #8d0805);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5), inset 0 -3px 5px rgba(0, 0, 0, 0.3);
+  transition: transform 0.08s, box-shadow 0.2s;
+}
+
+.Shutter:active .Shutter__cap {
+  transform: translateY(3px) scale(0.96);
+}
+
+.Shutter.is-active .Shutter__cap {
+  box-shadow: 0 0 18px 5px rgba(227, 15, 10, 0.75), inset 0 -3px 5px rgba(0, 0, 0, 0.3);
+}
+
+.Shutter__name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100px;
+  text-align: center;
+  font: 700 13px/1 var(--serif);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* ───────── dials ───────── */
+.Dial {
+  position: absolute;
+  width: var(--size, 84px);
+  height: var(--size, 84px);
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.Dial--big { --size: 108px; top: 12px; }
+.Dial--lens { --size: 86px; top: 742px; }
+.Dial--mini { --size: 60px; top: 392px; }
+
+#filmAge { left: 1150px; }
+#shutterSpeed { left: 1274px; }
+#focusDial { left: 480px; }
+#apertureDial { left: 660px; }
+#exposureDial { left: 840px; }
+#isoDial { left: 1020px; }
+.Dial--mini[data-slot='0'] { left: 22px; }
+.Dial--mini[data-slot='1'] { left: 130px; }
+.Dial--mini[data-slot='2'] { left: 238px; }
+
+.Dial__scale {
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from -135deg, #3f3b36 0 1.5deg, transparent 1.5deg 27deg);
+  -webkit-mask: conic-gradient(from -135deg, #000 0 271deg, transparent 271deg), radial-gradient(circle, transparent calc(50% - 5px), #000 calc(50% - 5px));
+  -webkit-mask-composite: source-in;
+  mask: conic-gradient(from -135deg, #000 0 271deg, transparent 271deg), radial-gradient(circle, transparent calc(50% - 5px), #000 calc(50% - 5px));
+  mask-composite: intersect;
+}
+
+.Dial__cap {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 36% 30%, #ffffff 0, #d9d6d0 40%, #a9a59e 100%) content-box,
+    repeating-conic-gradient(#f2f0eb 0 3deg, #858279 3deg 6deg);
+  padding: 15%;
+  box-shadow: 0 5px 9px rgba(0, 0, 0, 0.42), inset 0 0 0 2px rgba(255, 255, 255, 0.45);
+  transform: rotate(calc(-135deg + var(--v, 0) * 270deg));
+  will-change: transform; /* its own layer: turning a dial must not repaint the knurling */
+}
+
+.Dial--mini .Dial__cap { padding: 18%; }
+
+.Dial__mark {
+  position: absolute;
+  left: 50%;
+  top: 3%;
+  width: 4px;
+  height: 22%;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--red);
+  box-shadow: 0 0 6px rgba(227, 15, 10, 0.5);
+}
+
+.Dial.is-turning .Dial__cap {
+  box-shadow: 0 5px 9px rgba(0, 0, 0, 0.42), 0 0 0 3px rgba(227, 15, 10, 0.55);
+}
+
+.Dial__name,
+.Dial__sub {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.Dial__name {
+  top: calc(100% + 17px);
+  font: 700 15px/1 var(--serif);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.Dial__sub {
+  top: calc(100% + 38px);
+  font: italic 500 17px/1 var(--serif);
+  color: #5f5a52;
+}
+
+.Dial--big .Dial__name { top: calc(100% + 12px); font-size: 12px; letter-spacing: 0.12em; }
+.Dial--big .Dial__sub { display: none; }
+.Dial--mini .Dial__name { top: calc(100% + 12px); font-size: 13px; letter-spacing: 0.14em; }
+
+/* ───────── voices ───────── */
+.Voices {
+  left: 70px;
+  top: 186px;
+  width: 320px;
+  height: 500px;
+}
+
+.Voices > * {
+  position: absolute;
+}
+
+.Voice {
+  left: 0;
+  width: 320px;
+  height: 84px;
+  --level: 0;
+}
+
+.Voice:nth-child(1) { top: 0; }
+.Voice:nth-child(2) { top: 100px; }
+.Voice:nth-child(3) { top: 200px; }
+
+.Voice__disc {
+  position: absolute;
+  left: 9px;
+  top: 9px;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 36% 30%, #fff, #d4d1cb 55%, #a29e97);
+  box-shadow: 0 4px 7px rgba(0, 0, 0, 0.4), inset 0 0 0 2px rgba(255, 255, 255, 0.5);
+  touch-action: none;
+  cursor: ns-resize;
+  transition: box-shadow 0.2s;
+}
+
+.Voice__disc span {
+  font: 600 28px/1 var(--serif);
+  color: #2b2823;
+}
+
+.Voice.is-selected .Voice__disc {
+  box-shadow: 0 4px 7px rgba(0, 0, 0, 0.4), 0 0 16px 3px rgba(227, 15, 10, 0.55), inset 0 0 0 2px rgba(227, 15, 10, 0.6);
+}
+
+.Voice.is-selected .Voice__disc span {
+  color: var(--red);
+}
+
+.Voice__ring {
+  position: absolute;
+  will-change: transform;
+  left: 0;
+  top: 0;
+  width: 84px;
+  height: 84px;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.Voice__ring circle {
+  fill: none;
+  stroke-width: 3;
+}
+
+.Voice__track { stroke: rgba(40, 36, 32, 0.28); }
+
+.Voice__level {
+  stroke: var(--red);
+  stroke-linecap: round;
+  stroke-dasharray: calc(var(--level) * 100) 100;
+}
+
+.Voice__text {
+  position: absolute;
+  left: 100px;
+  top: 14px;
+  margin: 0;
+  line-height: 1.1;
+  pointer-events: none;
+}
+
+.Voice__text b {
+  display: block;
+  font: 700 17px/1 var(--serif);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.Voice__text em {
+  display: block;
+  margin-top: 8px;
+  font: italic 500 21px/1 var(--serif);
+  color: #5f5a52;
+}
+
+.Voices__caption {
+  left: 0;
+  top: 322px;
+  width: 320px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 2px solid rgba(40, 36, 32, 0.3);
+  font: 600 14px/1 var(--serif);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* ───────── screen ───────── */
+.Screen {
+  left: 405px;
+  top: 170px;
+  width: 790px;
+  height: 515px;
+  border-radius: 26px;
+  background: linear-gradient(160deg, #2b2926, #070606);
+  box-shadow: inset 0 0 0 3px #77736c, 0 0 0 4px #d8d5cf, 0 0 0 6px rgba(0, 0, 0, 0.3), 0 3px 0 6px rgba(255, 255, 255, 0.35);
+}
+
+.Screen__glass {
+  position: absolute;
+  left: 15px;
+  top: 15px;
+  width: 760px;
+  height: 475px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #0d0d0d;
+}
+
+.Screen__photo,
+.Screen__notes,
+.Hud {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.Screen__notes {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.Screen__glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(125deg, rgba(255, 255, 255, 0.13) 0, rgba(255, 255, 255, 0) 34%),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.4));
+}
+
+.Hud {
+  pointer-events: none;
+  color: #f1ede3;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.Hud p {
+  position: absolute;
+  margin: 0;
+}
+
+.Hud__frame {
+  left: 16px;
+  top: 12px;
+  font: 400 12px/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.Hud__clock {
+  right: 16px;
+  top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 400 13px/1 var(--mono);
+  letter-spacing: 0.1em;
+}
+
+.Hud__rec {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px rgba(241, 237, 227, 0.5);
+}
+
+.Hud__rec.is-on {
+  background: var(--red);
+  box-shadow: 0 0 9px 2px rgba(227, 15, 10, 0.9);
+  animation: blink 1.1s steps(2) infinite;
+}
+
+.Hud__word {
+  left: 20px;
+  bottom: 70px;
+  font: italic 500 50px/1 var(--serif);
+}
+
+.Hud__caption {
+  left: 22px;
+  bottom: 50px;
+  font: 500 19px/1 var(--serif);
+  letter-spacing: 0.02em;
+  opacity: 0.9;
+}
+
+.Hud__message {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10px 18px;
+  min-height: 38px;
+  box-sizing: border-box;
+  background: rgba(10, 8, 6, 0.78);
+  font: 400 12px/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  text-shadow: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.Hud__message.is-visible {
+  opacity: 1;
+}
+
+/* ───────── sixteen exposures ───────── */
+.Steps {
+  left: 420px;
+  top: 702px;
+  width: 760px;
+  height: 38px;
+  display: flex;
+  gap: 3px;
+}
+
+.Steps__cell {
+  position: relative;
+  flex: 1;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #5a5751, #3c3a36);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.55);
+  overflow: hidden;
+}
+
+.Steps__cell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #ff9a8c, var(--red));
+  opacity: calc(var(--s, 0) * 0.85);
+}
+
+.Steps__cell span {
+  position: relative;
+  font: 400 12px/1 var(--mono);
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.Steps__cell.is-note span { color: #fff; }
+.Steps__cell.is-ghost { box-shadow: inset 0 0 0 2px rgba(227, 15, 10, 0.55), 0 1px 0 rgba(255, 255, 255, 0.55); }
+.Steps__cell.is-fixed { box-shadow: inset 0 -5px 0 #141210, 0 1px 0 rgba(255, 255, 255, 0.55); }
+.Steps__cell.is-now { outline: 2px solid #fff; outline-offset: -2px; }
+
+/* ───────── gestures ───────── */
+.Keys {
+  left: 1232px;
+  top: 188px;
+  width: 320px;
+  display: grid;
+  grid-template-columns: repeat(3, 96px);
+  gap: 16px;
+}
+
+.Key {
+  position: relative !important;
+  height: 92px;
+  border-radius: 22px;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: linear-gradient(180deg, #f5f3ef, #c3bfb8);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.35), inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+  transition: transform 0.08s, box-shadow 0.15s, background 0.15s;
+}
+
+.Key:active {
+  transform: translateY(2px);
+}
+
+.Key svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: var(--engrave);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.Key span {
+  font: 700 12px/1 var(--serif);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.Key.is-active {
+  background: linear-gradient(180deg, #ff6256, var(--red));
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.35), 0 0 16px rgba(227, 15, 10, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  color: #fff;
+}
+
+.Key.is-active svg { stroke: #fff; }
+.Key.is-pending { animation: pulse 0.9s ease-in-out infinite; }
+
+/* ───────── transport ───────── */
+.Round {
+  left: 1240px;
+  width: 64px;
+  height: 84px;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.Round--rec { top: 480px; }
+.Round--stop { top: 586px; }
+
+.Round i {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #fff, #d4d1cb 55%, #a29e97);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4), inset 0 0 0 2px rgba(255, 255, 255, 0.5);
+  position: relative;
+}
+
+.Round i::after {
+  content: '';
+  position: absolute;
+  inset: 20px;
+  background: var(--red);
+  border-radius: 50%;
+}
+
+.Round--stop i::after {
+  background: #2b2823;
+  border-radius: 3px;
+  inset: 21px;
+}
+
+.Round.is-active i {
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4), 0 0 16px 4px rgba(227, 15, 10, 0.7);
+  animation: blink 1.1s steps(2) infinite;
+}
+
+.Round span {
+  font: 700 12px/1 var(--serif);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.Wheel {
+  left: 1318px;
+  top: 440px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #d8d5cf 0 62%, transparent 63%),
+    repeating-conic-gradient(#f0eee9 0 2.5deg, #86837b 2.5deg 5deg);
+  box-shadow: 0 7px 12px rgba(0, 0, 0, 0.4), inset 0 0 0 3px rgba(255, 255, 255, 0.5);
+}
+
+.Wheel__ticks {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(40, 36, 32, 0.25);
+}
+
+.Wheel__tick {
+  position: absolute !important;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  font: 700 15px/1 var(--serif) !important;
+  color: #4a463f !important;
+  transition: background 0.15s, color 0.15s;
+}
+
+.Wheel__tick:hover { background: rgba(255, 255, 255, 0.55) !important; }
+.Wheel__tick.is-active { background: var(--red) !important; color: #fff !important; box-shadow: 0 0 10px rgba(227, 15, 10, 0.6); }
+
+.Wheel__play {
+  position: absolute !important;
+  left: 50%;
+  top: 50%;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 36% 30%, #fff, #d4d1cb 55%, #a29e97);
+  box-shadow: 0 5px 9px rgba(0, 0, 0, 0.45), inset 0 0 0 3px rgba(255, 255, 255, 0.5);
+}
+
+.Wheel__play:active { transform: translateY(2px); }
+
+.Wheel__play svg {
+  width: 42px;
+  height: 42px;
+  fill: var(--engrave);
+}
+
+.Wheel__icon-pause { display: none; }
+.Wheel__play.is-playing .Wheel__icon-pause { display: inline; }
+.Wheel__play.is-playing .Wheel__icon-play { display: none; }
+.Wheel__play.is-playing svg { fill: var(--red); }
+
+@keyframes blink { 50% { opacity: 0.35; } }
+@keyframes pulse { 50% { box-shadow: 0 4px 6px rgba(0, 0, 0, 0.35), 0 0 18px 4px rgba(227, 15, 10, 0.6); } }
