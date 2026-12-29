@@ -12,6 +12,7 @@ import * as Tone from 'tone'
 
 import { clamp, lerp, lvlToDb } from '../utils.js'
 import { midiToFreq } from '../music/theory.js'
+import { createTargetCache } from './updates.js'
 
 // ───────── parameters -> sound ─────────
 // Pure: the same numbers feed the audio nodes and the effect-chain readouts on the screen.
@@ -93,16 +94,14 @@ async function createBuses(master) {
 // a mixer channel with its sends and a meter
 function createStrip(pan, master, buses) {
   const channel = new Tone.Channel({ pan, volume: -20 })
-  const meter = new Tone.Meter({ smoothing: 0.85 })
   const reverbSend = new Tone.Gain(0.2)
   const delaySend = new Tone.Gain(0.1)
   channel.connect(master.input)
-  channel.connect(meter)
   channel.connect(reverbSend)
   channel.connect(delaySend)
   reverbSend.connect(buses.reverb)
   delaySend.connect(buses.delay)
-  return { channel, meter, reverbSend, delaySend }
+  return { channel, reverbSend, delaySend }
 }
 
 // A bit crusher that works everywhere. Tone.BitCrusher needs an AudioWorklet, and browsers refuse
@@ -215,7 +214,6 @@ function createGrain(master, buses) {
   const hissFilter = new Tone.Filter({ type: 'bandpass', frequency: 3200, Q: 0.4, rolloff: -12 })
   const hissGain = new Tone.Gain(0)
   hiss.chain(hissFilter, hissGain, strip.channel)
-  hiss.start()
 
   const click = new Tone.NoiseSynth({
     noise: { type: 'white' },
@@ -259,8 +257,11 @@ export async function createAudio() {
   let held = null // chord frozen by HOLD
   let lastClick = 0
   let lastRiser = 0
+  let lastImpact = -Infinity
 
-  const ramp = (param, value, seconds = 0.15) => param.rampTo(value, seconds)
+  const update = createTargetCache()
+  const ramp = (param, value, seconds = 0.15) => update(param, value, (next) => param.rampTo(next, seconds))
+  const changed = (key, value, write) => update(key, value, write)
 
   return {
     strips,
@@ -270,7 +271,7 @@ export async function createAudio() {
     apply(sound) {
       const { imprint: i, reconstruction: r, residue: p, grain: g } = sound
       ramp(strips.imprint.channel.volume, i.level)
-      imprint.synth.set({ modulationIndex: i.index })
+      changed('fmIndex', i.index, (value) => imprint.synth.set({ modulationIndex: value }))
       ramp(imprint.vibrato.depth, i.vibrato)
       ramp(imprint.filter.frequency, i.cutoff)
       ramp(imprint.chorus.wet, i.chorus)
@@ -278,9 +279,9 @@ export async function createAudio() {
       ramp(strips.imprint.reverbSend.gain, i.reverbSend)
 
       ramp(strips.reconstruction.channel.volume, r.level)
-      reconstruction.crusher.setBits(r.bits)
-      reconstruction.crusher.setWet(r.crush)
-      reconstruction.drive.distortion = r.drive
+      changed('crusherBits', r.bits, (value) => reconstruction.crusher.setBits(value))
+      changed('crusherWet', r.crush, (value) => reconstruction.crusher.setWet(value))
+      changed('distortion', r.drive, (value) => { reconstruction.drive.distortion = value })
       ramp(reconstruction.tremolo.frequency, r.tremoloRate)
       ramp(reconstruction.tremolo.depth, r.tremoloDepth)
       ramp(reconstruction.filter.frequency, r.cutoff)
@@ -288,7 +289,7 @@ export async function createAudio() {
       ramp(strips.reconstruction.reverbSend.gain, r.reverbSend)
 
       ramp(strips.residue.channel.volume, p.level)
-      residue.autoFilter.baseFrequency = p.cutoff
+      changed('padCutoff', p.cutoff, (value) => { residue.autoFilter.baseFrequency = value })
       ramp(residue.chorus.wet, p.chorus)
       ramp(residue.subGain.gain, Tone.dbToGain(p.subLevel))
       ramp(strips.residue.reverbSend.gain, p.reverbSend)
@@ -340,25 +341,19 @@ export async function createAudio() {
     crackle(time, pan) {
       const at = Math.max(time, lastClick + 0.004)
       lastClick = at
-      grain.clickPan.pan.setValueAtTime(pan, at)
-      // Clean preview: suppress broadband crackle.
+      // Clean preview: the crackle was already silent. No redundant pan automation.
     },
     riser(wanted, seconds) {
       const time = Math.max(wanted, lastRiser + 0.01)
       const end = time + seconds
       lastRiser = end + 0.05
-      grain.riser.start(time)
-      grain.riser.stop(end + 0.05)
-      grain.riserGain.gain.cancelScheduledValues(time)
-      grain.riserGain.gain.setValueAtTime(0, time)
-      grain.riserGain.gain.linearRampToValueAtTime(0, end)
-      grain.riserGain.gain.setValueAtTime(0, end + 0.01)
-      grain.riserFilter.frequency.cancelScheduledValues(time)
-      grain.riserFilter.frequency.setValueAtTime(400, time)
-      grain.riserFilter.frequency.exponentialRampToValueAtTime(7000, end)
+      // The clean-audio riser gain was always zero. Preserve its timing bookkeeping
+      // without running a silent noise source or scheduling unnecessary automation.
     },
     impact(time, velocity = 0.8) {
-      grain.impact.triggerAttackRelease('A1', '2n', time, clamp(velocity))
+      const at = Math.max(time, lastImpact + 0.001)
+      lastImpact = at
+      grain.impact.triggerAttackRelease('A1', '2n', at, clamp(velocity))
     },
 
     // the memory goes under water for a moment

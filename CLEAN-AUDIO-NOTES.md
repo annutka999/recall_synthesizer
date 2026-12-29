@@ -1,1 +1,9 @@
-Clean preview variant, static code review only. Tone.js could not be installed in the review environment; no listening or runtime audio verification was possible. Continuous hiss, crackle and noise risers are suppressed; musical impact and visual flash remain. Reduced bit crushing, distortion, FM modulation, vibrato, pitch drift and sub gain; removed master soft clipping and reduced makeup gain. UI unchanged; ISO still controls visual grain but no longer adds hiss. Compare with original before final delivery. Run bun install and bun run dev.
+# RECALL · Проверка звука
+
+В версии 8 сохранены звуковой движок и партитура версии 7. Шипение, искусственный треск и шумовое нарастание в этой версии выключены. ISO меняет видимое зерно. Flash даёт короткий низкий удар, который на маленьких динамиках может быть тихим. Он также закрепляет кадр на диске. Capture записывает клавиатурную партию в секвенцию, Rec сохраняет выход инструмента.
+
+В конце партитуры запись ждёт полного затухания по часам Web Audio. Если пик после декодирования превышает 97% шкалы, перед переводом в 16-битный WAV оба канала всего файла ослабляются на одну и ту же величину. Это сохраняет панораму и соотношение громкостей. Воспроизведение в браузере от этого не меняется.
+
+Если при игре слышны перебои, запишите короткий дубль с помощью Rec и прослушайте WAV отдельно. Сравните одно и то же место в записи и при живой игре. Затем проверьте его в проводных наушниках. Обрывы на одном и том же месте в WAV указывают на проблему до воспроизведения через динамики. Чистая запись сама по себе не определяет причину.
+
+Сравните показатели в консоли через `console.table(window.recall.diagnostics)` перед активной игрой и после неё. Отдельно отметьте, меняется ли таймер, когда слышен сбой. Для проверки на локальной сборке используйте `bun run dev` и откройте адрес из терминала. Перед просмотром стоит проверить на том же устройстве сразу и звук, и запись экрана.

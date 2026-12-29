@@ -11,9 +11,10 @@ export const EASINGS = {
       : t < 0.5
         ? Math.pow(2, 20 * t - 10) / 2
         : (2 - Math.pow(2, -20 * t + 10)) / 2,
-  stairs: (t) => Math.floor(t * 6) / 6, // the change arrives in six jumps
+  stairs: (t) => Math.floor(t * 6) / 6 // the change arrives in six jumps
 }
 
 export const EASING_NAMES = Object.keys(EASINGS)
 
-export const ease = (name, t) => (EASINGS[name] ?? EASINGS.inOut)(Math.min(1, Math.max(0, t)))
+export const ease = (name, t) =>
+  (EASINGS[name] ?? EASINGS.inOut)(Math.min(1, Math.max(0, t)))

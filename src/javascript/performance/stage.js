@@ -37,5 +37,5 @@ export const stage = {
   // flashes, 1 -> 0, decayed by the drawing code
   hits: { imprint: Array(STEPS).fill(0), recon: Array(STEPS).fill(0) },
   shock: 0, // a recall just happened
-  dip: 0, // the memory went under water
+  dip: 0 // the memory went under water
 }
